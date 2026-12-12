@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="ChessArena — challenge friends to online chess matches.">
+  <title>ChessArena | Play Chess Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">♞</span>
+        <span>CHESS<span class="gold-text">ARENA</span></span>
+      </a>
+      <div class="online-indicator"><span class="status-dot"></span> ONLINE PLAY</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">THE ART OF STRATEGY</div>
+          <h1>Every move.<br>Every mind.<br><span>One arena.</span></h1>
+          <p class="hero-description">Challenge a friend, sharpen your strategy, and experience the timeless game of chess — together, from anywhere.</p>
+          <div class="hero-note"><span class="note-icon">♟</span><span>Real-time online matches. No downloads required.</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div><div class="chess-symbol">♞</div>
+          <div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
+          <div class="art-caption">THINK. PLAN. CONQUER.</div>
+        </div>
+      </section>
+
+      <section class="play-section">
+        <div class="section-heading">
+          <div><div class="eyebrow">YOUR NEXT MATCH</div><h2>Enter the arena</h2></div>
+          <span class="private-label"><span></span> PRIVATE MATCHES</span>
+        </div>
+
+        <div class="match-grid">
+          <article class="match-card create-card">
+            <div class="card-icon">♔</div><div class="card-tag">HOST A MATCH</div>
+            <h3>Create a room</h3>
+            <p>Start a private game and invite your opponent with a unique room code.</p>
+            <div class="timer-selection">
+              <label for="gameTime">CHOOSE TIME CONTROL</label>
+              <select id="gameTime">
+                <optgroup label="Bullet">
+                  <option value="60|0">1 + 0</option><option value="120|1">2 + 1</option>
+                </optgroup>
+                <optgroup label="Blitz">
+                  <option value="180|0">3 + 0</option><option value="180|2">3 + 2</option>
+                  <option value="300|0" selected>5 + 0</option><option value="300|3">5 + 3</option>
+                </optgroup>
+                <optgroup label="Rapid">
+                  <option value="600|0">10 + 0</option><option value="600|5">10 + 5</option><option value="900|10">15 + 10</option>
+                </optgroup>
+                <optgroup label="Classical">
+                  <option value="1800|0">30 + 0</option><option value="1800|20">30 + 20</option><option value="3600|0">60 + 0</option>
+                </optgroup>
+                <optgroup label="Other">
+                  <option value="0|0">Unlimited</option><option value="custom">Custom</option>
+                </optgroup>
+              </select>
+              <div id="customTimerFields" class="custom-timer-fields" hidden>
+                <div><label for="customMinutes">STARTING TIME (MINUTES)</label><input type="number" id="customMinutes" min="1" max="180" value="10"></div>
+                <div><label for="customIncrement">INCREMENT (SECONDS)</label><input type="number" id="customIncrement" min="0" max="60" value="5"></div>
+              </div>
+            </div>
+            <button id="createRoomBtn" class="primary-button">Create room <span>↗</span></button>
+          </article>
+
+          <article class="match-card join-card">
+            <div class="card-icon">♜</div><div class="card-tag">JOIN A MATCH</div>
+            <h3>Join a room</h3>
+            <p>Already have an invitation? Enter your friend's room code to play.</p>
+            <form id="joinRoomForm">
+              <label for="roomCode">ROOM CODE</label>
+              <div class="join-input-row">
+                <input id="roomCode" type="text" maxlength="6" placeholder="ENTER CODE" autocomplete="off" required>
+                <button class="primary-button join-button" type="submit">Join <span>→</span></button>
+              </div>
+            </form>
+          </article>
+        </div>
+        <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="gameSection" class="game-section hidden">
+        <div class="game-heading">
+          <div><div class="eyebrow">LIVE MATCH</div><h2>Your chessboard</h2></div>
+          <button id="leaveRoomBtn" class="secondary-button">Leave match</button>
+        </div>
+
+        <div class="game-layout">
+          <div class="board-panel">
+            <div class="player-strip black-player-strip">
+              <span class="player-piece">♚</span>
+              <div><strong>Black</strong><small id="blackPlayerStatus">Waiting for opponent</small></div>
+              <span class="player-side">BLACK</span><div class="chess-clock" id="blackClock">05:00</div>
+            </div>
+            <div id="chessBoard" class="chess-board" aria-label="Chess board"></div>
+            <div class="player-strip white-player-strip">
+              <span class="player-piece">♔</span>
+              <div><strong>White</strong><small id="whitePlayerStatus">You are the host</small></div>
+              <span class="player-side">WHITE</span><div class="chess-clock" id="whiteClock">05:00</div>
+            </div>
+          </div>
+
+          <aside class="game-info">
+            <div class="room-info">
+              <span class="info-label">ROOM CODE</span>
+              <div class="room-code-row"><strong id="activeRoomCode">------</strong><button id="copyRoomBtn" class="copy-button" type="button">Copy</button></div>
+              <p>Share this code with your opponent.</p>
+            </div>
+            <div class="turn-info">
+              <span class="info-label">GAME STATUS</span>
+              <h3 id="turnStatus">Waiting for opponent</h3>
+              <p id="gameMessage">Your match information will appear here.</p>
+            </div>
+            <div class="move-info">
+              <span class="info-label">MOVE HISTORY</span>
+              <ol id="moveHistory" class="move-history"></ol>
+            </div>
+            <div class="game-actions">
+              <button id="offerDrawBtn" class="secondary-button" type="button">Offer draw</button>
+              <button id="resignBtn" class="danger-button" type="button">Resign</button>
+              <button id="rematchBtn" class="primary-button hidden" type="button">Request rematch</button>
+              <button id="acceptDrawBtn" class="primary-button hidden" type="button">Accept draw</button>
+              <button id="declineDrawBtn" class="secondary-button hidden" type="button">Decline draw</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <section class="feedback-section">
+  <div class="feedback-heading">
+    <div class="eyebrow">HELP US IMPROVE</div>
+    <h2>Share your feedback</h2>
+    <p>Found a problem during your match? Tell us what happened.</p>
+  </div>
+
+  <form id="feedbackForm" class="feedback-form">
+    <label for="feedbackMessage">YOUR MESSAGE</label>
+    <textarea
+      id="feedbackMessage"
+      maxlength="1000"
+      minlength="5"
+      placeholder="Describe the issue or share your suggestion..."
+      required
+    ></textarea>
+
+    <div class="feedback-bottom">
+      <span>Your report is visible only to the ChessArena owner.</span>
+      <button type="submit" id="feedbackSubmit" class="primary-button">
+        Submit report
+      </button>
+    </div>
+
+    <p id="feedbackStatus" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<footer class="footer">
+  <span>♞ CHESSARENA</span>
+  <span>THE GAME IS YOURS TO MASTER.</span>
+</footer>
+  </div>
+
+  <div id="promotionModal" class="modal-overlay hidden">
+    <div class="promotion-box">
+      <h3>Promote your pawn</h3>
+      <p>Choose the piece you want.</p>
+      <div class="promotion-options">
+        <button data-promotion="q" aria-label="Queen">♕</button>
+        <button data-promotion="r" aria-label="Rook">♖</button>
+        <button data-promotion="b" aria-label="Bishop">♗</button>
+        <button data-promotion="n" aria-label="Knight">♘</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/app.js"></script>
+  <script src="/feedback.js"></script>
+</body>
+</html>

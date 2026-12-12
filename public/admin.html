@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <title>ChessArena | Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a href="/" class="brand">♞ CHESS<span>ARENA</span></a>
+      <span>PRIVATE ADMINISTRATION</span>
+    </header>
+
+    <section id="loginPanel" class="panel login-panel">
+      <h1>Admin login</h1>
+      <p>Sign in to view private player reports.</p>
+
+      <form id="loginForm">
+        <label for="username">USERNAME</label>
+        <input id="username" autocomplete="username" required>
+
+        <label for="password">PASSWORD</label>
+        <input id="password" type="password"
+          autocomplete="current-password" required>
+
+        <button type="submit">Sign in</button>
+      </form>
+
+      <p id="loginMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">OWNER CONTROL PANEL</p>
+          <h1>Player reports</h1>
+          <p>Private feedback submitted through ChessArena.</p>
+        </div>
+        <button id="logoutButton" class="secondary">Log out</button>
+      </div>
+
+      <div class="toolbar">
+        <label for="filter">SHOW REPORTS</label>
+        <select id="filter">
+          <option value="all">All reports</option>
+          <option value="open">Unresolved</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <button id="refreshButton" class="secondary">Refresh</button>
+      </div>
+
+      <p id="reportMessage" class="message" role="status"></p>
+      <div id="reportList" class="report-list"></div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
