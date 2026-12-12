@@ -1,4 +1,3 @@
-
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 
 const socket = io();
@@ -52,52 +51,75 @@ let gameFinished = false;
 let reconnecting = false;
 let checkmateSoundPlayed = false;
 let audioContext = null;
+let woodenAudioUnlocked = false;
 
 // Wooden chess-piece recording.
 const woodenMoveSound = new Audio("/chess-pieces.mp3");
 woodenMoveSound.preload = "auto";
 woodenMoveSound.volume = 1;
 
-function playWoodenMoveSound() {
-  try {
-    const sound = woodenMoveSound.cloneNode();
-    sound.volume = 1;
-
-    sound.play().catch((error) => {
-      console.warn("Wooden move sound could not play:", error);
-    });
-  } catch (error) {
-    console.warn("Wooden sound unavailable:", error);
-  }
-}
-
-// Unlock synthesized sounds after user interaction.
+// Unlock both MP3 and synthesized audio after the first user interaction.
 function unlockAudio() {
   try {
+    // Unlock the wooden MP3 recording.
+    if (!woodenAudioUnlocked) {
+      woodenMoveSound.muted = true;
+
+      const unlockPromise = woodenMoveSound.play();
+
+      if (unlockPromise) {
+        unlockPromise
+          .then(() => {
+            woodenMoveSound.pause();
+            woodenMoveSound.currentTime = 0;
+            woodenMoveSound.muted = false;
+            woodenAudioUnlocked = true;
+          })
+          .catch(() => {
+            woodenMoveSound.muted = false;
+          });
+      }
+    }
+
+    // Unlock synthesized sounds.
     const AudioContextClass =
       window.AudioContext || window.webkitAudioContext;
 
-    if (!AudioContextClass) return;
+    if (AudioContextClass) {
+      if (!audioContext) {
+        audioContext = new AudioContextClass();
+      }
 
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
+      if (audioContext.state === "suspended") {
+        audioContext.resume().catch(() => {});
+      }
     }
-
-    if (audioContext.state === "suspended") {
-      audioContext.resume().catch(() => {});
-    }
-
-    if (audioContext.state === "running") {
-      document.removeEventListener("pointerdown", unlockAudio);
-      document.removeEventListener("keydown", unlockAudio);
-    }
-  } catch {
-    // Audio is optional.
+  } catch (error) {
+    console.warn("Audio unlock failed:", error);
   }
 }
 
 document.addEventListener("pointerdown", unlockAudio);
 document.addEventListener("keydown", unlockAudio);
+
+// Play the actual wooden chess-piece recording.
+function playWoodenMoveSound() {
+  try {
+    woodenMoveSound.pause();
+    woodenMoveSound.currentTime = 0;
+    woodenMoveSound.muted = false;
+
+    const playPromise = woodenMoveSound.play();
+
+    if (playPromise) {
+      playPromise.catch((error) => {
+        console.warn("Wooden move sound could not play:", error);
+      });
+    }
+  } catch (error) {
+    console.warn("Wooden sound unavailable:", error);
+  }
+}
 
 // Original synthesized chess sound effects.
 function playTone(frequency, duration, volume = 0.08, type = "sine") {
@@ -753,10 +775,8 @@ function applyGameState(state) {
   chess.load(state.fen);
 
   if (isNewPosition) {
-    // Every move gets the wooden-board recording.
     playMoveSound();
 
-    // Captures additionally get their special sound.
     if (wasCapture) {
       playCaptureSound();
     }
